@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consulta Electoral ONPE 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --rojo: #d62828;
+  --rojo-dark: #a01c1c;
+  --gris: #1a1a2e;
+  --gris2: #16213e;
+  --gris3: #0f3460;
+  --blanco: #f8f5f0;
+  --verde: #2d9b6f;
+  --azul: #2563eb;
+  --amarillo: #f5a623;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --display: 'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--gris);
+  color: var(--blanco);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--gris2);
+  border-bottom: 3px solid var(--rojo);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-badge {
+  background: var(--rojo);
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 4px;
+}
+
+.logo-text {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blanco);
+  letter-spacing: -0.3px;
+}
+
+.logo-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: #aaa;
+  letter-spacing: 1px;
+}
+
+.header-right {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--amarillo);
+  letter-spacing: 0.5px;
+  text-align: right;
+}
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, var(--gris2) 0%, var(--gris3) 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  padding: 52px 32px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "🗳️";
+  position: absolute;
+  font-size: 220px;
+  opacity: 0.04;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 800;
+  color: white;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+
+.hero h1 span { color: var(--rojo); }
+
+.hero p {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #bbb;
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.chips {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #ccc;
+}
+
+/* ── LAYOUT ── */
+.main {
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 0 24px;
+}
+
+/* ── TABS ── */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  background: var(--gris2);
+  border-radius: 10px 10px 0 0;
+  padding: 6px 6px 0;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-bottom: none;
+}
+
+.tab-btn {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  padding: 10px 18px;
+  border: none;
+  background: transparent;
+  color: #888;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab-btn:hover { color: #ddd; background: rgba(255,255,255,0.05); }
+.tab-btn.active { background: var(--gris3); color: white; font-weight: 600; }
+
+/* ── CARD ── */
+.card {
+  background: var(--gris2);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 32px;
+  margin-bottom: 32px;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── FORM ELEMENTS ── */
+.field-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #888;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.input-dni {
+  background: var(--gris);
+  border: 2px solid rgba(255,255,255,0.1);
+  color: white;
+  font-family: var(--mono);
+  font-size: 24px;
+  letter-spacing: 8px;
+  padding: 16px 20px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+
+.input-dni:focus { outline: none; border-color: var(--rojo); }
+.input-dni::placeholder { font-size: 14px; letter-spacing: 2px; color: #444; }
+
+.input-text {
+  background: var(--gris);
+  border: 2px solid rgba(255,255,255,0.1);
+  color: white;
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+.input-text:focus { outline: none; border-color: var(--rojo); }
+
+textarea.input-text {
+  resize: vertical;
+  min-height: 120px;
+  letter-spacing: 1px;
+}
+
+.file-zone {
+  border: 2px dashed rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 36px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.file-zone:hover, .file-zone.dragover {
+  border-color: var(--rojo);
+  background: rgba(214,40,40,0.05);
+}
+
+.file-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-zone .icon { font-size: 36px; margin-bottom: 10px; }
+.file-zone p { font-size: 14px; color: #aaa; }
+.file-zone p strong { color: white; }
+.file-zone .hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #555;
+  margin-top: 8px;
+}
+
+.btn {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 13px 30px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--rojo);
+  color: white;
+}
+.btn-primary:hover { background: var(--rojo-dark); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { background: #444; color: #888; cursor: not-allowed; transform: none; }
+
+.mt-20 { margin-top: 20px; }
+.mt-12 { margin-top: 12px; }
+
+/* ── LOADING ── */
+.spinner-wrap {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #aaa;
+}
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-top-color: var(--rojo);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── RESULTADOS ── */
+.resultado-box {
+  display: none;
+  margin-top: 24px;
+}
+
+/* ── RESULTADO INDIVIDUAL ── */
+.res-single {
+  border-radius: 10px;
+  padding: 24px;
+}
+.res-miembro { background: rgba(45,155,111,0.12); border: 1px solid rgba(45,155,111,0.3); }
+.res-no-miembro { background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.25); }
+.res-error { background: rgba(214,40,40,0.1); border: 1px solid rgba(214,40,40,0.25); }
+
+.res-title {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.badge-titular { background: var(--verde); color: white; }
+.badge-suplente { background: var(--amarillo); color: #111; }
+.badge-no { background: var(--azul); color: white; }
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.info-cell {
+  background: rgba(0,0,0,0.25);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.info-cell .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #777;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.info-cell .val {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+/* ── TABLA LOTE ── */
+.lote-summary {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.stat-box {
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  padding: 14px 20px;
+  text-align: center;
+  min-width: 100px;
+  flex: 1;
+}
+.stat-box .num {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+}
+.stat-box .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #888;
+  margin-top: 4px;
+}
+.num-verde { color: var(--verde); }
+.num-azul { color: var(--azul); }
+.num-rojo { color: var(--rojo); }
+
+.tabla-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #888;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  white-space: nowrap;
+}
+
+tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+}
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+tbody td {
+  padding: 12px 14px;
+  vertical-align: top;
+}
+
+.tag-si {
+  background: rgba(45,155,111,0.2);
+  color: #5de8b4;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.tag-no {
+  background: rgba(37,99,235,0.2);
+  color: #93c5fd;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.tag-err {
+  background: rgba(214,40,40,0.2);
+  color: #fca5a5;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.btn-export {
+  background: rgba(255,255,255,0.07);
+  color: #ddd;
+  border: 1px solid rgba(255,255,255,0.12);
+  font-size: 12px;
+  padding: 9px 18px;
+}
+.btn-export:hover { background: rgba(255,255,255,0.12); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--gris2);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  text-align: center;
+  padding: 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #555;
+}
+
+footer a { color: var(--rojo); text-decoration: none; }
+.hostname-tag {
+  display: inline-block;
+  margin-top: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 4px 14px;
+  border-radius: 20px;
+  color: #666;
+}
+
+.advertencia {
+  background: rgba(245,166,35,0.1);
+  border: 1px solid rgba(245,166,35,0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--amarillo);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .tab-btn { font-size: 11px; padding: 8px 12px; }
+  .card { padding: 20px; }
+  .hero { padding: 36px 20px; }
+  header { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">ONPE</div>
+    <div>
+      <div class="logo-text">Consulta Electoral</div>
+      <div class="logo-sub">ELECCIONES GENERALES 2026</div>
+    </div>
+  </div>
+  <div class="header-right">
+    12 ABR 2026<br>
+    <span style="color:#666">PORTAL OFICIAL</span>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>¿Eres <span>Miembro de Mesa</span>?</h1>
+  <p>Verifica con tu DNI, carga una lista desde Excel o Google Sheets y consulta en la ONPE al instante.</p>
+  <div class="chips">
+    <div class="chip">🔍 Consulta individual</div>
+    <div class="chip">📊 Carga desde Excel</div>
+    <div class="chip">🔗 Google Sheets</div>
+    <div class="chip">📋 Lista manual</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('uno', this)">👤 DNI individual</button>
+    <button class="tab-btn" onclick="switchTab('excel', this)">📊 Subir Excel</button>
+    <button class="tab-btn" onclick="switchTab('sheets', this)">🔗 Google Sheets</button>
+    <button class="tab-btn" onclick="switchTab('manual', this)">📋 Lista manual</button>
+  </div>
+
+  <div class="card">
+
+    <!-- TAB 1: DNI individual -->
+    <div id="tab-uno" class="tab-panel active">
+      <label class="field-label">Número de DNI</label>
+      <input class="input-dni" id="dniInput" type="text" maxlength="8"
+             placeholder="12345678"
+             oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+      <div class="mt-20">
+        <button class="btn btn-primary" onclick="consultarUno()" id="btnUno">
+          🔍 Consultar
+        </button>
+      </div>
+      <div class="spinner-wrap" id="loadUno">
+        <div class="spinner"></div> Consultando portal de la ONPE...
+      </div>
+      <div class="resultado-box" id="resUno"></div>
+    </div>
+
+    <!-- TAB 2: Excel -->
+    <div id="tab-excel" class="tab-panel">
+      <label class="field-label">Archivo Excel (.xlsx)</label>
+      <p style="font-size:13px; color:#999; margin-bottom:16px;">
+        El archivo debe tener los DNIs en la <strong style="color:#ddd">primera columna</strong>, uno por fila. La primera fila puede ser encabezado.
+      </p>
+      <div class="file-zone" id="dropZone">
+        <input type="file" id="archivoExcel" accept=".xlsx" onchange="onFileSelected(this)" />
+        <div class="icon">📂</div>
+        <p><strong>Arrastra tu Excel aquí</strong> o haz clic para seleccionar</p>
+        <div class="hint" id="fileName">Solo archivos .xlsx · Máx 50 DNIs</div>
+      </div>
+      <div class="mt-20">
+        <button class="btn btn-primary" onclick="consultarLote('excel')" id="btnExcel">
+          📊 Procesar Excel
+        </button>
+      </div>
+      <div class="spinner-wrap" id="loadExcel">
+        <div class="spinner"></div> <span id="loadExcelMsg">Procesando lista...</span>
+      </div>
+      <div class="resultado-box" id="resExcel"></div>
+    </div>
+
+    <!-- TAB 3: Google Sheets -->
+    <div id="tab-sheets" class="tab-panel">
+      <label class="field-label">URL de Google Sheets</label>
+      <p style="font-size:13px; color:#999; margin-bottom:14px;">
+        El Sheet debe ser <strong style="color:#ddd">público</strong> (compartir → "Cualquier persona con el enlace"). DNIs en la primera columna.
+      </p>
+      <input class="input-text" id="sheetsUrl" type="url"
+             placeholder="https://docs.google.com/spreadsheets/d/..." />
+      <div class="mt-20">
+        <button class="btn btn-primary" onclick="consultarLote('sheets')" id="btnSheets">
+          🔗 Consultar desde Sheets
+        </button>
+      </div>
+      <div class="spinner-wrap" id="loadSheets">
+        <div class="spinner"></div> Descargando y consultando...
+      </div>
+      <div class="resultado-box" id="resSheets"></div>
+    </div>
+
+    <!-- TAB 4: Manual -->
+    <div id="tab-manual" class="tab-panel">
+      <label class="field-label">Pegar lista de DNIs</label>
+      <p style="font-size:13px; color:#999; margin-bottom:14px;">
+        Un DNI por línea (8 dígitos cada uno). Máx 50 DNIs.
+      </p>
+      <textarea class="input-text" id="dniTexto"
+                placeholder="12345678&#10;87654321&#10;11223344"></textarea>
+      <div class="mt-20">
+        <button class="btn btn-primary" onclick="consultarLote('manual')" id="btnManual">
+          📋 Consultar lista
+        </button>
+      </div>
+      <div class="spinner-wrap" id="loadManual">
+        <div class="spinner"></div> <span id="loadManualMsg">Consultando...</span>
+      </div>
+      <div class="resultado-box" id="resManual"></div>
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /main -->
+
+<footer>
+  <p>© 2026 Oficina Nacional de Procesos Electorales (ONPE) —
+     <a href="https://consultaelectoral.onpe.gob.pe">consultaelectoral.onpe.gob.pe</a>
+  </p>
+  <div class="hostname-tag">🐳 Contenedor: {{ hostname }}</div>
+</footer>
+
+<script>
+// ─── TAB SWITCHING ─────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── FILE DRAG & DROP ──────────────────────────────────────────
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) {
+    document.getElementById('archivoExcel').files = e.dataTransfer.files;
+    document.getElementById('fileName').textContent = '✅ ' + f.name;
+  }
+});
+
+function onFileSelected(input) {
+  if (input.files[0])
+    document.getElementById('fileName').textContent = '✅ ' + input.files[0].name;
+}
+
+// ─── HELPERS ───────────────────────────────────────────────────
+function setLoading(id, on) {
+  document.getElementById('load' + id).style.display = on ? 'flex' : 'none';
+}
+function setResult(id, html) {
+  const el = document.getElementById('res' + id);
+  el.style.display = 'block';
+  el.innerHTML = html;
+}
+
+// ─── RENDER ÚNICO ──────────────────────────────────────────────
+function renderUnico(d) {
+  if (!d.ok) return `<div class="res-single res-error">
+    <div class="res-title">⚠️ Error</div>
+    <p style="color:#fca5a5">${d.error}</p>
+    <p style="margin-top:12px;font-size:12px;color:#888">Intenta en:
+      <a href="https://consultaelectoral.onpe.gob.pe" target="_blank" style="color:var(--rojo)">consultaelectoral.onpe.gob.pe</a>
+    </p></div>`;
+
+  if (d.es_miembro) {
+    const esS = d.rol.toLowerCase().includes('suplente');
+    return `<div class="res-single res-miembro">
+      <div class="res-title">
+        ✅ Eres Miembro de Mesa
+        <span class="badge ${esS ? 'badge-suplente' : 'badge-titular'}">${d.rol.toUpperCase()}</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-cell"><div class="lbl">DNI</div><div class="val">${d.dni}</div></div>
+        <div class="info-cell"><div class="lbl">Nombre</div><div class="val">${d.nombre}</div></div>
+        <div class="info-cell"><div class="lbl">Región</div><div class="val">${d.region}</div></div>
+        <div class="info-cell"><div class="lbl">Provincia</div><div class="val">${d.provincia}</div></div>
+        <div class="info-cell"><div class="lbl">Distrito</div><div class="val">${d.distrito}</div></div>
+        <div class="info-cell"><div class="lbl">Local de Votación</div><div class="val">${d.local}</div></div>
+        <div class="info-cell" style="grid-column:1/-1">
+          <div class="lbl">Dirección del Local</div><div class="val">${d.direccion}</div></div>
+        <div class="info-cell"><div class="lbl">N° de Mesa</div><div class="val">${d.mesa}</div></div>
+      </div></div>`;
+  }
+
+  return `<div class="res-single res-no-miembro">
+    <div class="res-title"><span class="badge badge-no">NO MIEMBRO</span> No eres Miembro de Mesa</div>
+    <p style="color:#93c5fd">El ciudadano con DNI <strong>${d.dni}</strong> no fue designado como miembro de mesa.</p>
+    <p style="margin-top:12px;font-size:13px;color:#888">🗳️ Igual debes votar el <strong>12 de abril de 2026</strong>.</p>
+  </div>`;
+}
+
+// ─── RENDER TABLA LOTE ─────────────────────────────────────────
+function renderLote(data) {
+  const rs = data.resultados;
+  const miembros = rs.filter(r => r.ok && r.es_miembro).length;
+  const noMiembros = rs.filter(r => r.ok && !r.es_miembro).length;
+  const errores = rs.filter(r => !r.ok).length;
+
+  let advertencias = '';
+  if (data.advertencias && data.advertencias.length)
+    advertencias = `<div class="advertencia">⚠️ ${data.advertencias.join(' · ')}</div>`;
+
+  const filas = rs.map(r => {
+    if (!r.ok) return `
+      <tr>
+        <td><span style="font-family:var(--mono)">${r.dni}</span></td>
+        <td><span class="tag-err">ERROR</span></td>
+        <td colspan="5" style="color:#fca5a5;font-size:12px">${r.error}</td>
+      </tr>`;
+    const tag = r.es_miembro
+      ? `<span class="tag-si">SÍ${r.rol !== '—' ? ' · ' + r.rol.toUpperCase() : ''}</span>`
+      : `<span class="tag-no">NO</span>`;
+    return `
+      <tr>
+        <td><span style="font-family:var(--mono)">${r.dni}</span></td>
+        <td>${tag}</td>
+        <td>${r.nombre}</td>
+        <td>${r.region} / ${r.provincia} / ${r.distrito}</td>
+        <td>${r.local}</td>
+        <td style="max-width:200px;font-size:12px">${r.direccion}</td>
+      </tr>`;
+  }).join('');
+
+  return `
+    ${advertencias}
+    <div class="lote-summary">
+      <div class="stat-box"><div class="num">${data.total}</div><div class="lbl">Total</div></div>
+      <div class="stat-box"><div class="num num-verde">${miembros}</div><div class="lbl">Miembros de mesa</div></div>
+      <div class="stat-box"><div class="num num-azul">${noMiembros}</div><div class="lbl">No miembros</div></div>
+      <div class="stat-box"><div class="num num-rojo">${errores}</div><div class="lbl">Errores</div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button class="btn btn-export" onclick="exportarCSV(${JSON.stringify(rs).replace(/"/g,'&quot;')})">
+        ⬇️ Exportar CSV
+      </button>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr>
+          <th>DNI</th><th>Miembro</th><th>Nombre</th>
+          <th>Región / Prov / Dist</th><th>Local de Votación</th><th>Dirección</th>
+        </tr></thead>
+        <tbody>${filas}</tbody>
+      </table>
+    </div>`;
+}
+
+// ─── EXPORTAR CSV ──────────────────────────────────────────────
+function exportarCSV(rs) {
+  const header = 'DNI,Es Miembro,Rol,Nombre,Region,Provincia,Distrito,Local,Direccion,Mesa\n';
+  const rows = rs.map(r => {
+    if (!r.ok) return `${r.dni},ERROR,,,,,,,,`;
+    return [r.dni, r.es_miembro?'SI':'NO', r.rol, r.nombre,
+            r.region, r.provincia, r.distrito, r.local, r.direccion, r.mesa]
+      .map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+  }).join('\n');
+  const blob = new Blob([header + rows], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'consulta_onpe_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+// ─── CONSULTAR UNO ─────────────────────────────────────────────
+async function consultarUno() {
+  const dni = document.getElementById('dniInput').value.trim();
+  if (!dni || dni.length !== 8 || !/^\d+$/.test(dni)) {
+    setResult('Uno', `<div class="res-single res-error">
+      <div class="res-title">⚠️ DNI inválido</div>
+      <p>El DNI debe tener exactamente 8 dígitos numéricos.</p></div>`);
+    return;
+  }
+  document.getElementById('btnUno').disabled = true;
+  setResult('Uno', '');
+  document.getElementById('resUno').style.display = 'none';
+  setLoading('Uno', true);
+  try {
+    const fd = new FormData();
+    fd.append('dni', dni);
+    const res = await fetch('/consultar-uno', {method:'POST', body:fd});
+    const data = await res.json();
+    setResult('Uno', renderUnico(data));
+  } catch {
+    setResult('Uno', `<div class="res-single res-error"><div class="res-title">❌ Error de red</div></div>`);
+  }
+  setLoading('Uno', false);
+  document.getElementById('btnUno').disabled = false;
+}
+
+// ─── CONSULTAR LOTE ────────────────────────────────────────────
+async function consultarLote(modo) {
+  const capId = modo.charAt(0).toUpperCase() + modo.slice(1);
+  const fd = new FormData();
+
+  if (modo === 'excel') {
+    const f = document.getElementById('archivoExcel').files[0];
+    if (!f) { alert('Selecciona un archivo Excel primero.'); return; }
+    fd.append('archivo', f);
+  } else if (modo === 'sheets') {
+    const url = document.getElementById('sheetsUrl').value.trim();
+    if (!url) { alert('Ingresa la URL del Google Sheet.'); return; }
+    fd.append('sheets_url', url);
+  } else {
+    const txt = document.getElementById('dniTexto').value.trim();
+    if (!txt) { alert('Ingresa al menos un DNI.'); return; }
+    fd.append('dnis_texto', txt);
+  }
+
+  document.getElementById('btn' + capId).disabled = true;
+  document.getElementById('res' + capId).style.display = 'none';
+  setLoading(capId, true);
+
+  try {
+    const res = await fetch('/consultar-lote', {method:'POST', body:fd});
+    const data = await res.json();
+    if (!data.ok) {
+      setResult(capId, `<div class="res-single res-error">
+        <div class="res-title">⚠️ Error</div><p>${data.error}</p></div>`);
+    } else {
+      setResult(capId, renderLote(data));
+    }
+  } catch (e) {
+    setResult(capId, `<div class="res-single res-error">
+      <div class="res-title">❌ Error de red</div><p>${e.message}</p></div>`);
+  }
+  setLoading(capId, false);
+  document.getElementById('btn' + capId).disabled = false;
+}
+
+// Enter en DNI individual
+document.getElementById('dniInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') consultarUno();
+});
+</script>
+</body>
+</html>

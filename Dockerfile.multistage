@@ -1,0 +1,38 @@
+# =============================================
+# Dockerfile.multistage  ~26 MB
+# =============================================
+
+# ── Etapa 1: Builder (compila dependencias) ──
+FROM python:3.11-alpine AS builder
+
+RUN apk add --no-cache gcc musl-dev linux-headers
+
+WORKDIR /app
+
+COPY requirements.txt .
+# Instala en /install (prefijo separado para copiar limpiamente)
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+
+# ── Etapa 2: Imagen final (solo lo necesario) ──
+FROM python:3.11-alpine
+
+WORKDIR /app
+
+# Solo copiamos las libs ya compiladas, sin herramientas de build
+COPY --from=builder /install /usr/local
+
+# Código fuente
+COPY app.py .
+COPY templates/ templates/
+
+# Seguridad: usuario no-root
+RUN adduser -D appuser && chown -R appuser /app
+USER appuser
+
+EXPOSE 5000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
+
+CMD ["python", "app.py"]
