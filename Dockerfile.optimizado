@@ -1,10 +1,20 @@
 # =============================================
-# Dockerfile.optimizado  (Alpine)  ~55 MB
+# Dockerfile.optimizado — + usuario no-root
 # =============================================
-FROM python:3.11-alpine
+FROM python:3.11-slim
 
-# Dependencias del sistema en una sola capa
-RUN apk add --no-cache gcc musl-dev linux-headers
+RUN apt-get update && apt-get install -y \
+    chromium chromium-driver \
+    libnss3 libatk1.0-0 libatk-bridge2.0-0 \
+    libcups2 libdrm2 libxkbcommon0 libxcomposite1 \
+    libxdamage1 libxfixes3 libxrandr2 libgbm1 \
+    libasound2 libpango-1.0-0 libpangocairo-1.0-0 \
+    libxshmfence1 libgl1 fonts-liberation \
+    --no-install-recommends \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ENV CHROME_BIN=/usr/bin/chromium
+ENV CHROMEDRIVER_PATH=/usr/bin/chromedriver
 
 WORKDIR /app
 
@@ -14,13 +24,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 COPY templates/ templates/
 
-# Seguridad: usuario no-root
-RUN adduser -D appuser && chown -R appuser /app
+RUN adduser --disabled-password --gecos "" appuser \
+    && chown -R appuser /app
 USER appuser
 
 EXPOSE 5000
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
-
 CMD ["python", "app.py"]

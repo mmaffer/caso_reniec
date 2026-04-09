@@ -1,38 +1,39 @@
 # =============================================
-# Dockerfile.multistage  ~26 MB
+# Dockerfile.multistage — deps separadas
 # =============================================
 
-# ── Etapa 1: Builder (compila dependencias) ──
-FROM python:3.11-alpine AS builder
-
-RUN apk add --no-cache gcc musl-dev linux-headers
-
+# Etapa 1: instalar libs Python
+FROM python:3.11-slim AS builder
 WORKDIR /app
-
 COPY requirements.txt .
-# Instala en /install (prefijo separado para copiar limpiamente)
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
+# Etapa 2: imagen final con Chrome
+FROM python:3.11-slim
 
-# ── Etapa 2: Imagen final (solo lo necesario) ──
-FROM python:3.11-alpine
+RUN apt-get update && apt-get install -y \
+    chromium chromium-driver \
+    libnss3 libatk1.0-0 libatk-bridge2.0-0 \
+    libcups2 libdrm2 libxkbcommon0 libxcomposite1 \
+    libxdamage1 libxfixes3 libxrandr2 libgbm1 \
+    libasound2 libpango-1.0-0 libpangocairo-1.0-0 \
+    libxshmfence1 libgl1 fonts-liberation \
+    --no-install-recommends \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ENV CHROME_BIN=/usr/bin/chromium
+ENV CHROMEDRIVER_PATH=/usr/bin/chromedriver
 
 WORKDIR /app
-
-# Solo copiamos las libs ya compiladas, sin herramientas de build
 COPY --from=builder /install /usr/local
-
-# Código fuente
 COPY app.py .
 COPY templates/ templates/
 
-# Seguridad: usuario no-root
-RUN adduser -D appuser && chown -R appuser /app
+RUN adduser --disabled-password --gecos "" appuser \
+    && chown -R appuser /app
 USER appuser
 
 EXPOSE 5000
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
-
 CMD ["python", "app.py"]
